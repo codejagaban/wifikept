@@ -225,7 +225,8 @@ final class AppState: ObservableObject {
         let uiVisible = NSApp.windows.contains { $0.isVisible && $0.frame.height > 100 }
         // The menu bar can be showing live throughput, which needs the fast tick.
         let metric = MenuBarMetric(rawValue: UserDefaults.standard.string(forKey: "menubar.metric") ?? "")
-        let menuBarNeedsThroughput = metric == .download || metric == .upload
+        let menuBarShown = UserDefaults.standard.object(forKey: "menubar.show") as? Bool ?? true
+        let menuBarNeedsThroughput = menuBarShown && (metric == .download || metric == .upload)
 
         let profile: ActivityProfile
         if uiVisible {

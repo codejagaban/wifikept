@@ -100,16 +100,26 @@ private struct GeneralSettings: View {
 
 private struct MenuBarSettings: View {
     @AppStorage("menubar.metric") private var metricRaw = MenuBarMetric.quality.rawValue
+    @AppStorage("menubar.show") private var showMenuBarItem = true
 
     var body: some View {
         SettingsTab {
             Section("Menu bar") {
+                Toggle("Show in menu bar", isOn: $showMenuBarItem)
+                if !showMenuBarItem {
+                    Text("WiFiKept keeps tracking in the background. Open it from the Dock, and use WiFiKept > Settings to bring the menu bar item back.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Section("Reading") {
                 Picker("Show next to the icon", selection: $metricRaw) {
                     ForEach(MenuBarMetric.allCases) { m in
                         Label(m.rawValue, systemImage: m.icon).tag(m.rawValue)
                     }
                 }
                 .pickerStyle(.menu)
+                .disabled(!showMenuBarItem)
                 Text("The icon changes to match the metric you pick. Click it any time for the full popover — readings refresh the moment it opens.")
                     .font(.caption)
                     .foregroundStyle(.secondary)

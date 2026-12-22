@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct WiFiKeptApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @ObservedObject private var app = AppState.shared
+    @AppStorage("menubar.show") private var showMenuBarItem = true
 
     var body: some Scene {
         Window("WiFiKept", id: "main") {
@@ -41,7 +42,7 @@ struct WiFiKeptApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1000, height: 780)
 
-        MenuBarExtra {
+        MenuBarExtra(isInserted: $showMenuBarItem) {
             MenuBarView()
                 .environmentObject(app)
         } label: {
