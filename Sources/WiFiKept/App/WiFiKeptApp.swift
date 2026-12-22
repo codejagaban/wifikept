@@ -34,6 +34,15 @@ struct WiFiKeptApp: App {
     @ObservedObject private var app = AppState.shared
     @AppStorage("menubar.show") private var showMenuBarItem = true
 
+    /// MenuBarExtra writes its own state back through `isInserted`. Writing an
+    /// unchanged value to AppStorage still invalidates the scene, which makes
+    /// MenuBarExtra write again: an endless main-thread loop. Only store real
+    /// changes.
+    private var menuBarInserted: Binding<Bool> {
+        Binding(get: { showMenuBarItem },
+                set: { if $0 != showMenuBarItem { showMenuBarItem = $0 } })
+    }
+
     var body: some Scene {
         Window("WiFiKept", id: "main") {
             MainWindow()
@@ -42,7 +51,7 @@ struct WiFiKeptApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1000, height: 780)
 
-        MenuBarExtra(isInserted: $showMenuBarItem) {
+        MenuBarExtra(isInserted: menuBarInserted) {
             MenuBarView()
                 .environmentObject(app)
         } label: {
